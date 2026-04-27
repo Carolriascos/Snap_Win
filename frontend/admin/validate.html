@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snap Win — Validar Cupón</title>
+</head>
+<body>
+  <h1>🏷️ Validar Cupón</h1>
+  <p>Panel del cajero</p>
+  <input type="text" id="codigo" placeholder="Código del cupón (ej: FP-ABCD-XY)"
+         style="font-size:1.2rem; padding:10px; width:300px;" />
+  <button onclick="validar()" style="font-size:1.2rem; padding:10px;">Verificar</button>
+  <div id="resultado" style="margin-top:20px; font-size:1.5rem;"></div>
+
+  <script>
+    const BACKEND = 'http://localhost:3000'
+
+    async function validar() {
+      const codigo = document.getElementById('codigo').value.trim().toUpperCase()
+      if (!codigo) { alert('Ingresa un código'); return }
+
+      document.getElementById('resultado').textContent = 'Verificando...'
+
+      // 1. Verificar si es válido
+      const res  = await fetch(`${BACKEND}/coupons/validate/${codigo}`)
+      const data = await res.json()
+
+      if (!data.success) {
+        document.getElementById('resultado').innerHTML = '❌ Error del servidor'
+        return
+      }
+
+      const { valido, motivo, coupon } = data.data
+
+      if (!valido) {
+        document.getElementById('resultado').innerHTML = `❌ NO VÁLIDO: ${motivo}`
+        return
+      }
+
+      // 2. Canjear
+      const redeem = await fetch(`${BACKEND}/coupons/redeem/${codigo}`, { method: 'PATCH' })
+      const rd     = await redeem.json()
+
+      document.getElementById('resultado').innerHTML = rd.success
+        ? `✅ CANJEADO: ${coupon.descuento}% descuento — Nivel ${coupon.nivel}`
+        : `❌ Error al canjear: ${rd.error}`
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snap Win — Esperando</title>
+</head>
+<body>
+  <h1> Sala de espera</h1>
+  <p>Esperando que otros jugadores se unan...</p>
+  <p id="jugadores">Jugadores conectados: 0</p>
+  <div id="countdown" style="font-size:3rem; font-weight:bold;"></div>
+
+  <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+  <script>
+    const BACKEND   = 'http://localhost:3000'
+    const salaId    = localStorage.getItem('salaId')    || 'sala-001'
+    const jugadorId = localStorage.getItem('jugadorId') || 'sin-id'
+
+    const socket = io(BACKEND, { path: '/real-time' })
+
+    socket.emit('join-sala', { salaId, jugador: { id: jugadorId } })
+
+    socket.on('players-update', (jugadores) => {
+      document.getElementById('jugadores').textContent =
+        'Jugadores conectados: ' + jugadores.length
+    })
+
+    socket.on('countdown', ({ count }) => {
+      document.getElementById('countdown').textContent = count > 0 ? count : '¡Ya!'
+    })
+
+    socket.on('game-start', () => {
+      window.location.href = 'shake.html'
+    })
+  </script>
+</body>
+</html>

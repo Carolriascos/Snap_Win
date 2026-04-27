@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snap Win — Shake Battle</title>
+</head>
+<body>
+  <h1>¡Agita el celular!</h1>
+  <p id="puntos" style="font-size:2rem;">Puntos: 0</p>
+  <button onclick="simularShake()" style="font-size:1.5rem; padding:20px;">
+    SHAKE! (simular)
+  </button>
+
+  <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+  <script>
+    const BACKEND   = 'http://localhost:3000'
+    const salaId    = localStorage.getItem('salaId')    || 'sala-001'
+    const jugadorId = localStorage.getItem('jugadorId') || 'sin-id'
+    let puntos = 0
+
+    const socket = io(BACKEND, { path: '/real-time' })
+
+    window.addEventListener('devicemotion', (event) => {
+      const acc = event.acceleration
+      if (!acc) return
+      const fuerza = Math.sqrt((acc.x||0)**2 + (acc.y||0)**2 + (acc.z||0)**2)
+      if (fuerza > 15) agregarPuntos(fuerza)
+    })
+
+    function simularShake() {
+      agregarPuntos(20 + Math.random() * 10)
+    }
+
+    function agregarPuntos(fuerza) {
+      puntos += Math.round(fuerza)
+      document.getElementById('puntos').textContent = 'Puntos: ' + puntos
+      socket.emit('shake-data', { salaId, jugadorId, fuerza })
+    }
+
+    socket.on('game-over', () => {
+      fetch(`${BACKEND}/scores/save`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ jugadorId, salaId, juego: 'shake', puntos })
+      }).then(() => window.location.href = 'result.html')
+    })
+  </script>
+</body>
+</html>

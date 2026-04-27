@@ -1,0 +1,12 @@
+{
+  "name": "snap-win-frontend",
+  "version": "1.0.0",
+  "description": "Snap Win — Pantallas HTML del juego",
+  "scripts": {
+    "dev": "npx live-server --port=5500 --open=client/index.html --cors",
+    "start": "npx live-server --port=5500 --cors"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}

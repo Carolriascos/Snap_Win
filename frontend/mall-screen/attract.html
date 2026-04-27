@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Snap Win — Pantalla Mall</title>
+  </head>
+  <body>
+    <h1>SNAP WIN</h1>
+    <p style="font-size: 1.5rem">Escanea el QR con tu celular para jugar</p>
+    <p style="font-size: 1.2rem; background: #eee; padding: 10px; display: inline-block">http://localhost:3000</p>
+    <h2>Jugadores en sala:</h2>
+    <div id="jugadores" style="font-size: 1.5rem"></div>
+    <div id="countdown" style="font-size: 5rem; font-weight: bold; color: red"></div>
+
+    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+    <script>
+      const BACKEND = "http://localhost:3000";
+      const socket = io(BACKEND, { path: "/real-time" });
+
+      socket.on("players-update", (jugadores) => {
+        document.getElementById("jugadores").innerHTML =
+          jugadores.map((j) => `<p> ${j.nombre || "Jugador"}</p>`).join("") || "<p>Esperando jugadores...</p>";
+      });
+
+      socket.on("countdown", ({ count }) => {
+        document.getElementById("countdown").textContent = count > 0 ? count : "¡JUEGO!";
+      });
+
+      socket.on("score-update", ({ jugadorId, fuerza }) => {
+        console.log("Score update:", jugadorId, fuerza);
+      });
+
+      socket.on("game-start", () => {
+        document.getElementById("countdown").textContent = "¡JUGANDO!";
+      });
+    </script>
+  </body>
+</html>

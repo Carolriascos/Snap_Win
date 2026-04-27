@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snap Win — Resultado</title>
+  </head>
+  <body>
+    <h1>Resultado</h1>
+    <div id="ranking">Cargando resultados...</div>
+    <div id="cupon"></div>
+    <br />
+    <a href="index.html"><button>Jugar de nuevo</button></a>
+
+    <script>
+      const BACKEND = "http://localhost:3000";
+      const jugadorId = localStorage.getItem("jugadorId");
+      const salaId = localStorage.getItem("salaId") || "sala-001";
+
+      async function cargarResultado() {
+        const res = await fetch(`${BACKEND}/scores/ranking/${salaId}`);
+        const data = await res.json();
+
+        if (!data.success) {
+          document.getElementById("ranking").textContent = "Error al cargar resultados";
+          return;
+        }
+
+        const top3 = data.data;
+        document.getElementById("ranking").innerHTML =
+          "<h2>Top 3</h2>" +
+          top3
+            .map((j, i) => `<p>${["🥇", "🥈", "🥉"][i]} ${j.jugadores?.nombre ?? "Jugador"} — ${j.puntos} pts</p>`)
+            .join("");
+
+        // Si el jugador está en top 3, generar cupón
+        const posicion = top3.findIndex((j) => j.jugador_id === jugadorId) + 1;
+        if (posicion >= 1 && posicion <= 3) {
+          generarCupon(posicion);
+        } else {
+          document.getElementById("cupon").innerHTML = "<p> No estás en el top 3 esta vez</p>";
+        }
+      }
+
+      async function generarCupon(posicion) {
+        const res = await fetch(`${BACKEND}/coupons/generate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jugadorId, posicion }),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          document.getElementById("cupon").innerHTML = `<h2>Tu cupón: <strong>${data.data.codigo}</strong></h2>
+           <p>${data.data.descuento}% de descuento — Nivel ${data.data.nivel}</p>
+           <p>Muéstralo al cajero para canjearlo</p>`;
+        }
+      }
+
+      cargarResultado();
+    </script>
+  </body>
+</html>

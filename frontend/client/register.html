@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snap Win — Registro</title>
+  </head>
+  <body>
+    <h1>Registro de jugador</h1>
+    <div>
+      <input type="text" id="nombre" placeholder="Nombre" required /><br /><br />
+      <input type="number" id="edad" placeholder="Edad" required /><br /><br />
+      <select id="genero" required>
+        <option value="">Género</option>
+        <option value="Hombre">Hombre</option>
+        <option value="Mujer">Mujer</option>
+        <option value="Otro">Otro</option></select
+      ><br /><br />
+      <input type="email" id="correo" placeholder="Correo" required /><br /><br />
+      <button onclick="registrar()">Unirme al juego</button>
+    </div>
+    <p id="mensaje"></p>
+
+    <script>
+      const BACKEND = "http://localhost:3000";
+
+      async function registrar() {
+        const payload = {
+          nombre: document.getElementById("nombre").value,
+          edad: Number(document.getElementById("edad").value),
+          genero: document.getElementById("genero").value,
+          correo: document.getElementById("correo").value,
+          salaId: "sala-001",
+        };
+
+        if (!payload.nombre || !payload.edad || !payload.genero || !payload.correo) {
+          document.getElementById("mensaje").textContent = "Todos los campos son obligatorios";
+          return;
+        }
+
+        const res = await fetch(`${BACKEND}/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          localStorage.setItem("jugadorId", data.data.jugadorId);
+          localStorage.setItem("salaId", payload.salaId);
+          window.location.href = "waiting.html";
+        } else {
+          document.getElementById("mensaje").textContent = "❌ Error: " + data.error;
+        }
+      }
+    </script>
+  </body>
+</html>
